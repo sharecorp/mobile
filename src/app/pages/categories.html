@@ -1,0 +1,53 @@
+<ion-header>
+  <div class="haircut">Mon - Fri: 8:00am - 4:30pm (CST) | 1.800.776.7192</div>
+  <ion-toolbar class="brand">
+    <img class="share-branding" src="assets/imgs/sharecorp.png" alt="Share Corp" />
+  </ion-toolbar>
+  <div class="blue-bar"></div>
+  <div class="gold-bar"></div>
+</ion-header>
+
+<ion-content>
+  <div class="slides" (scroll)="onSlide($event)">
+    <section class="forty-five">
+      <h3>Chemical engineering specialists dedicated to quality &amp; service for 45 years</h3>
+      <p>
+        For 45 years Share Corporation has been solving maintenance problems for hundreds of thousands customers
+        nationwide. Our outstanding expansive product offering coupled with the very best service in the industry has
+        been and will continue to be the winning formula for all of our customers.
+      </p>
+    </section>
+    <section><img [src]="catalog.imageUrl('us.jpg')" alt="Share Corp staff" /></section>
+    <section><img [src]="catalog.imageUrl('wosb.jpg')" alt="Women-owned small business" /></section>
+  </div>
+  <div class="dots" aria-hidden="true">
+    @for (i of [0, 1, 2]; track i) {
+      <span [class.active]="slide() === i"></span>
+    }
+  </div>
+
+  <ion-grid>
+    <ion-row>
+      @for (category of catalog.categories; track category.id) {
+        <ion-col size="12" sizeMd="6" sizeLg="4" sizeXl="3">
+          <div class="category">
+            <button type="button" [attr.aria-expanded]="open().has(category.id)" (click)="toggle(category.id)">
+              <img [src]="catalog.imageUrl(category.image)" alt="" loading="lazy" />
+              <h2>{{ category.name }}</h2>
+            </button>
+            @if (open().has(category.id)) {
+              <ul>
+                @for (product of catalog.productsIn(category); track product.id) {
+                  <li><a [routerLink]="['/tabs/categories/product', product.id]">{{ product.title }}</a></li>
+                } @empty {
+                  <li>No products in this category</li>
+                }
+              </ul>
+            }
+          </div>
+        </ion-col>
+      }
+    </ion-row>
+  </ion-grid>
+  <p class="updated">Content updated {{ catalog.updated | date: 'longDate' }}</p>
+</ion-content>

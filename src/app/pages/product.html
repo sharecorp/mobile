@@ -1,0 +1,73 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button [defaultHref]="tab" /></ion-buttons>
+    <ion-title>{{ product()?.title }}</ion-title>
+    @if (product(); as p) {
+      <ion-buttons slot="end">
+        <ion-button
+          class="favorite"
+          [attr.aria-label]="mine.isFavorite(p.id) ? 'Remove from favorites' : 'Add to favorites'"
+          (click)="mine.toggleFavorite(p.id)"
+        >
+          <ion-icon slot="icon-only" [name]="mine.isFavorite(p.id) ? 'star' : 'star-outline'" />
+        </ion-button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (product(); as p) {
+    <ion-card>
+      <ion-card-header><ion-card-title>{{ p.title }}</ion-card-title>@if (p.codes.length) {<p>#{{ p.codes.join(', #') }}</p>}</ion-card-header>
+      <a class="photo" [routerLink]="[tab, 'product', p.id, 'image']">
+        <img [src]="catalog.imageUrl(p.image)" [alt]="p.title" />
+      </a>
+      <ion-card-content><div class="body" [innerHTML]="p.body"></div></ion-card-content>
+    </ion-card>
+
+    @if (documents().length) {
+      <ion-card>
+        <ion-card-header><ion-card-title>Additional information</ion-card-title></ion-card-header>
+        <ion-list>
+          @for (doc of documents(); track $index) {
+            <ion-item
+              [detail]="true"
+              [routerLink]="[tab, 'pdf']"
+              [queryParams]="{ file: doc.file, web: doc.web, title: doc.title }"
+            >
+              <ion-icon slot="start" [name]="doc.icon" />
+              <ion-label class="ion-text-wrap">{{ doc.title }}@if (doc.note) {<p>{{ doc.note }}</p>}</ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      </ion-card>
+    }
+
+    <ion-card>
+      <ion-card-content>
+        <ion-input label="Name" labelPlacement="stacked" autocomplete="off" (ionInput)="name.set($event.detail.value ?? '')" />
+        <ion-input label="Email address" labelPlacement="stacked" type="email" inputmode="email" autocomplete="off"
+          (ionInput)="address.set($event.detail.value ?? '')" />
+        <ion-button expand="block" shape="round" [disabled]="!mailto()" [href]="mailto()">Email</ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-content>
+        <p class="legal">
+          LEGAL STATEMENT :<br />
+          Every effort has been made to ensure the accuracy and completeness of the electronic documents and resources
+          provided on this web site. However, Share Corporation makes no warranties, expressed or implied, regarding
+          errors or omissions and assumes no legal liability or responsibility for loss or damage resulting from the use
+          of information contained within. Any pesticide information (e.g. herbicides, insecticides, disinfectants, etc.)
+          found on this site is for informational purposes only and does not constitute an offer for sale of the products
+          with those labels. Please read the actual pesticide label on the container prior to use. The information
+          contained at this web site is not a substitute for a pesticide label.
+        </p>
+      </ion-card-content>
+    </ion-card>
+  } @else {
+    <p class="ion-padding">This product is not in the catalog.</p>
+  }
+</ion-content>

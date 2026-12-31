@@ -1,0 +1,80 @@
+import { Injectable } from '@angular/core';
+
+/** `file` is the name in the bundled library, `web` its path on sharecorp.com. */
+export interface Doc {
+  file: string;
+  web: string;
+}
+
+export interface Product {
+  id: string;
+  title: string;
+  body: string;
+  image: string | null;
+  safety: Doc[];
+  labels: Doc[];
+  specs: Doc[];
+  codes: string[];
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  image: string | null;
+  products: string[];
+}
+
+export interface ProductLine {
+  id: string;
+  title: string;
+  image: string | null;
+  pdf: string | null;
+}
+
+const DATA = 'assets/data/';
+const LIBRARY = DATA + 'imgs/';
+const NO_IMAGE = 'assets/imgs/no-image.png';
+
+/** The product catalog. Everything is bundled in the app, nothing needs a network. */
+@Injectable({ providedIn: 'root' })
+export class Catalog {
+  /** Date of the newest change in the bundled content, as YYYY-MM-DD */
+  updated = '';
+  products: Product[] = [];
+  categories: Category[] = [];
+  lines: ProductLine[] = [];
+
+  private byId = new Map<string, Product>();
+
+  async load(): Promise<void> {
+    const response = await fetch(DATA + 'catalog.json');
+    const data = await response.json();
+    this.updated = data.updated;
+    this.products = data.products;
+    this.categories = data.categories;
+    this.lines = data.lines;
+    this.byId = new Map(this.products.map((p) => [p.id, p]));
+  }
+
+  product(id: string): Product | undefined {
+    return this.byId.get(id);
+  }
+
+  productsIn(category: Category): Product[] {
+    return category.products.map((id) => this.byId.get(id)!);
+  }
+
+  // All access to the library goes through these two, so that moving it out of
+  // the app bundle later only means changing them.
+  imageUrl(file: string | null): string {
+    return file ? LIBRARY + encodeURIComponent(file) : NO_IMAGE;
+  }
+
+  pdfViewerUrl(file: string): string {
+    return `${LIBRARY}viewer.html?file=${encodeURIComponent(file)}`;
+  }
+
+  webUrl(path: string): string {
+    return 'http://sharecorp.com/sites/default/files/' + path.split('/').map(encodeURIComponent).join('/');
+  }
+}

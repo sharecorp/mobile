@@ -1,0 +1,30 @@
+@use './theme/images' as img;
+@import '@ionic/angular/css/ionic.bundle.css';
+
+:root {
+  color-scheme: light;
+  --ion-color-primary: #488aff;
+  --ion-color-primary-rgb: 72, 138, 255;
+  --ion-color-primary-shade: #3f79e0;
+  --ion-color-primary-tint: #5a96ff;
+}
+
+.haircut {
+  padding: 8px;
+  color: white;
+  font-size: 11px;
+  text-align: center;
+  text-transform: uppercase;
+  background: #002661 url(img.$blue-top-bar) repeat-x bottom;
+}
+
+.blue-bar {
+  height: 16px;
+  border-top: 1px solid #3c558e;
+  border-bottom: 1px solid #071e55;
+  background: url(img.$bluebar) repeat-x center;
+}
+
+.gold-bar { height: 3px; background: url(img.$goldbar) no-repeat; }
+
+.updated { margin: 0; padding: 8px 16px 24px; color: #666; font-size: 13px; text-align: center; }
