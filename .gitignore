@@ -48,3 +48,10 @@ Thumbs.db
 
 # Made by npm run data, which also runs before every start and build
 /public/assets/data/thumbs
+
+# Website dumps: never commit
+/db-dump/
+*.sql
+*.sql.gz
+*.sql.zip
+mobile.zip

@@ -38,7 +38,7 @@ ion-title.branded {
   text-align: center;
   pointer-events: none; // it spans the toolbar, so let taps reach the buttons
 
-  img { height: 36px; margin-right: 2px; vertical-align: middle; }
+  img { height: 36px; margin-right: 8px; vertical-align: middle; }
 }
 
 // Room for the whole search hint. Only the hint shrinks: iOS zooms in on inputs with text under 16px.

@@ -1,7 +1,5 @@
 [
-{"type":"header","version":"5.2.1","comment":"Export to JSON plugin for PHPMyAdmin"},
-{"type":"database","name":"wearefam_drpl1"},
-{"type":"table","name":"field_data_field_category_image","database":"wearefam_drpl1","data":
+{"type":"table","name":"field_data_field_category_image","data":
 [
 {"entity_type":"taxonomy_term","bundle":"product_category","deleted":"0","entity_id":"1","revision_id":"1","language":"und","delta":"0","field_category_image_fid":"1457","field_category_image_alt":"","field_category_image_title":"","field_category_image_width":"400","field_category_image_height":"400"},
 {"entity_type":"taxonomy_term","bundle":"product_category","deleted":"0","entity_id":"2","revision_id":"2","language":"und","delta":"0","field_category_image_fid":"1439","field_category_image_alt":"","field_category_image_title":"","field_category_image_width":"400","field_category_image_height":"400"},
