@@ -4,14 +4,14 @@ import { bodyToText } from './email';
 
 export interface Result {
   product: Product;
-  /** Why it matched, when the title does not show it */
+  /** Why it matched, when the title and categories do not show it */
   note: string;
 }
 
 interface Entry {
   product: Product;
   title: string;
-  categories: { name: string; text: string }[];
+  categories: string[];
   body: string;
 }
 
@@ -39,13 +39,12 @@ export class Search {
       const { product, title, categories, body } = entry;
       if (!wanted.has(product)) continue;
       const code = product.codes.find((c) => matchesCode(c, squash(text)));
-      const category = categories.find((c) => allIn(c.text));
       if (code) add(0, product, `#${code}`);
       else if (title.startsWith(text)) add(1, product);
       else if (allIn(title) || squash(title).includes(squash(text))) add(2, product);
-      else if (category) add(3, product, `In ${category.name}`);
+      else if (categories.some(allIn)) add(3, product);
       else if (allIn(body)) add(4, product, 'In description');
-      else if (allIn([title, ...categories.map((c) => c.text), body].join(' '))) add(5, product);
+      else if (allIn([title, ...categories, body].join(' '))) add(5, product);
     }
     // sort() is stable, so each group stays alphabetical
     return ranked.sort((a, b) => a.rank - b.rank).map((r) => r.result);
@@ -55,9 +54,7 @@ export class Search {
     return (this.entries ??= this.catalog.products.map((product) => ({
       product,
       title: normalize(product.title),
-      categories: this.catalog.categories
-        .filter((c) => c.products.includes(product.id))
-        .map((c) => ({ name: c.name, text: normalize(c.name) })),
+      categories: this.catalog.categoriesOf(product).map((c) => normalize(c.name)),
       body: normalize(bodyToText(product.body)),
     })));
   }

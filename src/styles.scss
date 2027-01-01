@@ -28,3 +28,24 @@
 .gold-bar { height: 3px; background: url(img.$goldbar) no-repeat; }
 
 .updated { margin: 0; padding: 8px 16px 24px; color: #666; font-size: 13px; text-align: center; }
+
+// Centered title with the logo. iOS's own centering leaves wide margins that would cut it off.
+ion-title.branded {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  font-size: 17px;
+  text-align: center;
+  pointer-events: none; // it spans the toolbar, so let taps reach the buttons
+
+  img { height: 36px; margin-right: 2px; vertical-align: middle; }
+}
+
+// Room for the whole search hint. Only the hint shrinks: iOS zooms in on inputs with text under 16px.
+ion-searchbar.md input.searchbar-input.searchbar-input { padding-inline: 48px 40px; }
+@media (max-width: 370px) {
+  ion-searchbar input.searchbar-input::placeholder { font-size: 14px; }
+}
+@media (max-width: 350px) {
+  ion-searchbar input.searchbar-input::placeholder { font-size: 13px; }
+}
