@@ -45,3 +45,6 @@ Thumbs.db
 
 # Built app
 /www
+
+# Made by npm run data, which also runs before every start and build
+/public/assets/data/thumbs

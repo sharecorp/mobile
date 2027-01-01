@@ -1,14 +1,12 @@
-// Turns the Drupal table exports in data/ into one catalog.json for the app, and
-// copies the files it refers to from library/ into the app. The rest stay out of it.
-import { constants, copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+// Turns the Drupal table exports in data/ into one catalog.json for the app,
+// and checks that every file it refers to is really in the library.
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
-const LIBRARY = new URL('library/', root);
-const BUNDLED = new URL('public/assets/data/imgs/', root); // generated, not in git
+const LIBRARY = new URL('public/assets/data/imgs/', root);
 const OUT = new URL('public/assets/data/catalog.json', root);
 
 const EXCLUDED_CATEGORIES = ['24']; // Warewash/laundry
-const HOME_PHOTOS = ['us.jpg', 'wosb.jpg']; // used by categories.html
 const LINE_PDF_OVERRIDES = { 13: 'hercules.pdf', 724: null }; // ORS Nasco only has a website
 
 const table = (name) =>
@@ -126,23 +124,3 @@ const updated = new Date(newest * 1000).toISOString().slice(0, 10);
 writeFileSync(OUT, JSON.stringify({ updated, categories, products, lines }));
 console.log(`catalog.json: ${products.length} products, ${categories.length} categories, ${lines.length} product lines, content updated ${updated}`);
 for (const p of problems) console.warn(`  missing - ${p}`);
-
-const used = new Set(HOME_PHOTOS);
-for (const p of products) for (const f of [p.image, ...[...p.safety, ...p.labels, ...p.specs].map((d) => d.file)]) used.add(f);
-for (const c of categories) used.add(c.image);
-for (const l of lines) used.add(l.image).add(l.pdf);
-used.delete(null);
-
-const at = (folder, file) => new URL(encodeURIComponent(file), folder);
-mkdirSync(BUNDLED, { recursive: true });
-const bundled = new Set(readdirSync(BUNDLED));
-for (const file of bundled) if (!used.has(file)) rmSync(at(BUNDLED, file), { recursive: true });
-let bytes = 0;
-for (const file of used) {
-  const source = statSync(at(LIBRARY, file));
-  bytes += source.size;
-  const copy = bundled.has(file) ? statSync(at(BUNDLED, file)) : null;
-  if (copy?.size === source.size && copy.mtimeMs >= source.mtimeMs) continue;
-  copyFileSync(at(LIBRARY, file), at(BUNDLED, file), constants.COPYFILE_FICLONE);
-}
-console.log(`library: ${used.size} of ${onDisk.size} files go in the app (${(bytes / 1e9).toFixed(2)} GB)`);

@@ -3,11 +3,12 @@
   "version": "2.0.0",
   "scripts": {
     "ng": "ng",
-    "data": "node scripts/build-data.mjs",
+    "data": "node scripts/build-data.mjs && node scripts/build-thumbs.mjs",
     "prestart": "npm run data",
     "start": "ng serve",
     "prebuild": "npm run data",
     "build": "ng build",
+    "postbuild": "node scripts/trim-build.mjs",
     "sync": "npm run build && cap sync",
     "ios": "cap open ios",
     "android": "cap open android"
