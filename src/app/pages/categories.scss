@@ -55,11 +55,12 @@ $brand-blue: #002661;
   color: white;
   text-align: center;
 
-  button { width: 100%; padding: 0 0 24px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  > button { width: 100%; padding: 0 0 24px; background: none; color: inherit; font: inherit; cursor: pointer; }
   img { width: 70%; aspect-ratio: 4 / 3; object-fit: contain; }
   h2 { margin: 12px 0 0; }
 
   ul { margin: 0; padding: 0 24px 16px; list-style: none; text-align: left; }
-  li { border-top: 1px solid rgb(255 255 255 / 40%); padding: 14px 0; }
-  a { display: block; color: inherit; text-decoration: none; }
+  li { display: flex; align-items: center; min-height: 48px; border-top: 1px solid rgb(255 255 255 / 40%); }
+  .favorite { margin: 0 4px 0 -10px; color: #ffc933; }
+  a { flex: 1; padding: 14px 0; color: inherit; text-decoration: none; }
 }

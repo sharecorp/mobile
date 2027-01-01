@@ -3,10 +3,11 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonCol, IonContent, IonGrid, IonHeader, IonRouterLinkWithHref, IonRow, IonToolbar } from '@ionic/angular';
 import { Catalog } from '../catalog';
+import { FavoriteButton } from '../favorite-button';
 
 @Component({
   selector: 'app-categories',
-  imports: [DatePipe, IonCol, IonContent, IonGrid, IonHeader, IonRouterLinkWithHref, IonRow, IonToolbar, RouterLink],
+  imports: [DatePipe, FavoriteButton, IonCol, IonContent, IonGrid, IonHeader, IonRouterLinkWithHref, IonRow, IonToolbar, RouterLink],
   templateUrl: './categories.html',
   styleUrl: './categories.scss',
 })

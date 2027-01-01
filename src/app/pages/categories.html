@@ -38,7 +38,7 @@
             @if (open().has(category.id)) {
               <ul>
                 @for (product of catalog.productsIn(category); track product.id) {
-                  <li><a [routerLink]="['/tabs/categories/product', product.id]">{{ product.title }}</a></li>
+                  <li><button [appFavorite]="product.id"></button><a [routerLink]="['/tabs/categories/product', product.id]">{{ product.title }}</a></li>
                 } @empty {
                   <li>No products in this category</li>
                 }
