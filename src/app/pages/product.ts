@@ -5,15 +5,17 @@ import {
   IonIcon, IonInput, IonItem, IonLabel, IonList, IonRouterLink, IonRouterLinkWithHref, IonTitle, IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { clipboard, image, star, starOutline, warning } from 'ionicons/icons';
+import { clipboard, image, warning } from 'ionicons/icons';
 import { Catalog } from '../catalog';
 import { productMailto } from '../email';
+import { CategoryTags } from '../category-tags';
+import { FavoriteButton } from '../favorite-button';
 import { MyProducts } from '../my-products';
 
 @Component({
   selector: 'app-product',
   imports: [
-    IonBackButton, IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent, IonHeader,
+    CategoryTags, FavoriteButton, IonBackButton, IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent, IonHeader,
     IonIcon, IonInput, IonItem, IonLabel, IonList, IonRouterLink, IonRouterLinkWithHref, IonTitle, IonToolbar, RouterLink,
   ],
   templateUrl: './product.html',
@@ -21,7 +23,7 @@ import { MyProducts } from '../my-products';
 })
 export class ProductPage {
   protected readonly catalog = inject(Catalog);
-  protected readonly mine = inject(MyProducts);
+  private readonly mine = inject(MyProducts);
   /** The tab this page was opened in, e.g. /tabs/products */
   protected readonly tab = '/tabs/' + inject(ActivatedRoute).snapshot.pathFromRoot
     .flatMap((r) => r.url).map((s) => s.path)[1];
@@ -49,7 +51,7 @@ export class ProductPage {
   });
 
   constructor() {
-    addIcons({ clipboard, image, star, starOutline, warning });
+    addIcons({ clipboard, image, warning });
     effect(() => {
       const p = this.product();
       if (p) untracked(() => this.mine.viewed(p.id));

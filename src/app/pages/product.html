@@ -4,13 +4,7 @@
     <ion-title>{{ product()?.title }}</ion-title>
     @if (product(); as p) {
       <ion-buttons slot="end">
-        <ion-button
-          class="favorite"
-          [attr.aria-label]="mine.isFavorite(p.id) ? 'Remove from favorites' : 'Add to favorites'"
-          (click)="mine.toggleFavorite(p.id)"
-        >
-          <ion-icon slot="icon-only" [name]="mine.isFavorite(p.id) ? 'star' : 'star-outline'" />
-        </ion-button>
+        <button [appFavorite]="p.id"></button>
       </ion-buttons>
     }
   </ion-toolbar>
@@ -19,7 +13,7 @@
 <ion-content>
   @if (product(); as p) {
     <ion-card>
-      <ion-card-header><ion-card-title>{{ p.title }}</ion-card-title>@if (p.codes.length) {<p>#{{ p.codes.join(', #') }}</p>}</ion-card-header>
+      <ion-card-header><ion-card-title>{{ p.title }} <app-category-tags [product]="p" /></ion-card-title>@if (p.codes.length) {<p>#{{ p.codes.join(', #') }}</p>}</ion-card-header>
       <a class="photo" [routerLink]="[tab, 'product', p.id, 'image']">
         <img [src]="catalog.imageUrl(p.image)" [alt]="p.title" />
       </a>
