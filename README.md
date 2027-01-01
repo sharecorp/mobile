@@ -1,7 +1,9 @@
 # Share Mobile
 
 Offline product catalog for Share Corp. Ionic 9, Angular 22, Capacitor 9.
-Everything, including about 2.2 GB of PDFs and photos, is bundled in the app.
+Everything, including about 1.2 GB of PDFs and photos, is bundled in the app.
+
+`library/` holds every file from the website. Only the ones the catalog uses are copied into the app.
 
     npm install
     npm start          # run in a browser at http://localhost:4200
@@ -12,7 +14,11 @@ Everything, including about 2.2 GB of PDFs and photos, is bundled in the app.
 ## Updating content
 
 1. Replace the phpMyAdmin JSON exports in `data/`.
-2. Add new files to `public/assets/data/imgs/`, named as in the website's files folder.
-3. Run `npm run data`. It rebuilds `catalog.json` and lists any missing files.
+2. Add new files to `library/`, named as in the website's files folder.
+3. Run `npm run data`. It rebuilds `catalog.json` and the list thumbnails (needs a Mac), and lists any missing files.
 
-`public/assets/data/imgs/` also holds the PDF viewer (pdf.js), so don't clear the folder.
+Don't edit `public/assets/data/`, it is generated.
+
+## Updating the PDF viewer
+
+The viewer is pdf.js, in `public/assets/pdfjs/`. To update it, see `scripts/update-pdfjs.mjs`.

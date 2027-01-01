@@ -33,6 +33,7 @@ export interface ProductLine {
 
 const DATA = 'assets/data/';
 const LIBRARY = DATA + 'imgs/';
+const THUMBS = DATA + 'thumbs/';
 const NO_IMAGE = 'assets/imgs/no-image.png';
 
 /** The product catalog. Everything is bundled in the app, nothing needs a network. */
@@ -45,6 +46,7 @@ export class Catalog {
   lines: ProductLine[] = [];
 
   private byId = new Map<string, Product>();
+  private productCategories = new Map<string, Category[]>();
 
   async load(): Promise<void> {
     const response = await fetch(DATA + 'catalog.json');
@@ -54,10 +56,17 @@ export class Catalog {
     this.categories = data.categories;
     this.lines = data.lines;
     this.byId = new Map(this.products.map((p) => [p.id, p]));
+    this.productCategories = new Map(
+      this.products.map((p) => [p.id, this.categories.filter((c) => c.products.includes(p.id))]),
+    );
   }
 
   product(id: string): Product | undefined {
     return this.byId.get(id);
+  }
+
+  categoriesOf(product: Product): Category[] {
+    return this.productCategories.get(product.id) ?? [];
   }
 
   productsIn(category: Category): Product[] {
@@ -70,8 +79,14 @@ export class Catalog {
     return file ? LIBRARY + encodeURIComponent(file) : NO_IMAGE;
   }
 
+  /** Small version of a product photo, made by `npm run data` */
+  thumbUrl(product: Product): string {
+    return product.image ? THUMBS + encodeURIComponent(product.image) : NO_IMAGE;
+  }
+
   pdfViewerUrl(file: string): string {
-    return `${LIBRARY}viewer.html?file=${encodeURIComponent(file)}`;
+    // the viewer wants the file's address relative to itself
+    return `assets/pdfjs/web/viewer.html?file=${encodeURIComponent('../../data/imgs/' + encodeURIComponent(file))}`;
   }
 
   webUrl(path: string): string {
