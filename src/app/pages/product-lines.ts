@@ -12,7 +12,7 @@ import { Catalog } from '../catalog';
   ],
   template: `
     <ion-header>
-      <ion-toolbar><ion-title>Product Lines</ion-title></ion-toolbar>
+      <ion-toolbar><ion-title class="branded"><img src="assets/imgs/sharecorp.png" alt="" /> ShareCorp Product Lines</ion-title></ion-toolbar>
       <div class="gold-bar"></div>
     </ion-header>
     <ion-content>
