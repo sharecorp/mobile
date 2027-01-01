@@ -82,6 +82,7 @@ const products = published('products')
   .map((n) => ({
     id: n.nid,
     title: n.title.trim(),
+    added: new Date(n.created * 1000).toISOString().slice(0, 10),
     body: bodies.get(n.nid)?.[0].body_value ?? '',
     image: images(n.nid, n.title)[0]?.file ?? null,
     safety: safety(n.nid, n.title),

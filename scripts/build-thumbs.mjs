@@ -1,7 +1,7 @@
 // Makes the small product photos for the products list from the photos in the library.
 // Uses sips, which is part of macOS.
 import { execFile } from 'node:child_process';
-import { mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -14,12 +14,17 @@ const SRGB = '/System/Library/ColorSync/Profiles/sRGB Profile.icc';
 const { products } = JSON.parse(readFileSync(path('catalog.json'), 'utf8'));
 const images = [...new Set(products.map((p) => p.image).filter(Boolean))];
 const out = path('thumbs/');
-rmSync(out, { recursive: true, force: true });
-mkdirSync(out);
+mkdirSync(out, { recursive: true });
+
+// Only make what is new or changed: a running `npm start` loses photos that are deleted under it
+const existing = new Set(readdirSync(out));
+for (const f of existing) if (!images.includes(f)) rmSync(out + f, { recursive: true });
+const time = (file) => statSync(file).mtimeMs;
+const todo = images.filter((f) => !existing.has(f) || time(out + f) < time(path('imgs/') + f));
 
 await Promise.all(
   Array.from({ length: JOBS }, (_, job) => {
-    const files = images.filter((_, i) => i % JOBS === job).map((f) => path('imgs/') + f);
+    const files = todo.filter((_, i) => i % JOBS === job).map((f) => path('imgs/') + f);
     const args = ['--matchTo', SRGB, '-s', 'format', 'jpeg', '-s', 'formatOptions', '75', '-Z', SIZE, ...files, '--out', out];
     return files.length ? promisify(execFile)('sips', args, { maxBuffer: 1 << 24 }) : null;
   }),

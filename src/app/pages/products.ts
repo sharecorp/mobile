@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -13,12 +14,12 @@ import { FavoriteButton } from '../favorite-button';
 import { MyProducts } from '../my-products';
 import { Search } from '../search';
 
-type View = 'all' | 'favorites' | 'recent';
+type View = 'all' | 'new' | 'favorites' | 'viewed';
 
 @Component({
   selector: 'app-products',
   imports: [
-    CategoryTags, FavoriteButton, IonButton, IonButtons, IonCheckbox, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList,
+    CategoryTags, DatePipe, FavoriteButton, IonButton, IonButtons, IonCheckbox, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList,
     IonModal, IonRouterLink, IonSearchbar, IonSegment, IonSegmentButton, IonTitle, IonToolbar, RouterLink,
   ],
   template: `
@@ -58,8 +59,9 @@ type View = 'all' | 'favorites' | 'recent';
       <ion-toolbar>
         <ion-segment [value]="view()" (ionChange)="setView($event.detail.value)">
           <ion-segment-button value="all"><ion-label>All</ion-label></ion-segment-button>
+          <ion-segment-button value="new"><ion-label>New Products</ion-label></ion-segment-button>
           <ion-segment-button value="favorites"><ion-label>Favorites</ion-label></ion-segment-button>
-          <ion-segment-button value="recent"><ion-label>Recent</ion-label></ion-segment-button>
+          <ion-segment-button value="viewed"><ion-label>Viewed</ion-label></ion-segment-button>
         </ion-segment>
       </ion-toolbar>
       <div class="gold-bar"></div>
@@ -80,6 +82,8 @@ type View = 'all' | 'favorites' | 'recent';
                 <app-category-tags [product]="result.product" />
                 @if (result.note) {
                   <p>{{ result.note }}</p>
+                } @else if (view() === 'new') {
+                  <p>Added {{ result.product.added | date: 'MMMM y' }}</p>
                 }
               </ion-label>
             </ion-item>
@@ -165,8 +169,8 @@ export class ProductsPage {
   protected readonly query = signal('');
   protected readonly view = signal<View>('all');
   protected readonly descending = signal(false);
-  /** Search results are ordered by best match, and recent products by when they were opened. */
-  protected readonly sortable = computed(() => this.view() !== 'recent' && !this.query().trim());
+  /** Search results are ordered by best match, new products by when they were added, and viewed ones by when they were opened. */
+  protected readonly sortable = computed(() => (this.view() === 'all' || this.view() === 'favorites') && !this.query().trim());
   private readonly content = viewChild.required(IonContent);
 
   private readonly products = computed(() => {
@@ -174,7 +178,8 @@ export class ProductsPage {
     return only ? this.inView().filter((p) => only.has(p.id)) : this.inView();
   });
   private readonly inView = computed(() => {
-    if (this.view() === 'recent') {
+    if (this.view() === 'new') return this.catalog.newest();
+    if (this.view() === 'viewed') {
       // ids can outlive a product that a content update removed
       return this.mine.recent().map((id) => this.catalog.product(id)).filter((p): p is Product => !!p);
     }
@@ -187,7 +192,8 @@ export class ProductsPage {
   protected readonly emptyText = computed(() => {
     const within = this.filter.selected().length ? ` in ${this.filter.selected().map((c) => c.name).join(' or ')}` : '';
     if (this.query().trim()) return `No products match "${this.query().trim()}"${within}`;
-    if (within) return this.view() === 'favorites' ? `No favorites${within}.` : `No recent products${within}.`;
+    if (within) return `No ${{ all: 'products', new: 'new products', favorites: 'favorites', viewed: 'viewed products' }[this.view()]}${within}.`;
+    if (this.view() === 'new') return 'No new products in the last 12 months.';
     return this.view() === 'favorites'
       ? 'No favorites yet. Tap the star next to a product to add it here.'
       : 'Products you open will show up here.';

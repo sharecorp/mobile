@@ -9,6 +9,8 @@ export interface Doc {
 export interface Product {
   id: string;
   title: string;
+  /** Date it was added to the website, as YYYY-MM-DD */
+  added: string;
   body: string;
   image: string | null;
   safety: Doc[];
@@ -63,6 +65,13 @@ export class Catalog {
 
   product(id: string): Product | undefined {
     return this.byId.get(id);
+  }
+
+  /** Products added in the 12 months before the last content update, newest first. */
+  newest(): Product[] {
+    // Counted from the content, not from today, so the list does not empty out between updates
+    const since = `${+this.updated.slice(0, 4) - 1}${this.updated.slice(4)}`;
+    return this.products.filter((p) => p.added > since).sort((a, b) => b.added.localeCompare(a.added));
   }
 
   categoriesOf(product: Product): Category[] {
